@@ -3,9 +3,32 @@
 \begin{document}
     \chapter{State of the Art}
 
-    \section{....}
-    Use as many sections as you need in your related work to group content into logical groups
+    The challenge of controlling high degree of freedom mobile manipulators has historically been approached by decoupling the base navigation from the arm manipulation. However, the demand for fluid, dynamic execution has driven the field toward unified frameworks. Foundational to this is the Operational Space Formulation pioneered by Khatib \cite{THEFIRST_TSID}, which allowed researchers to control redundant robots by defining tasks directly in the Cartesian space. Building on this, Sentis and Khatib \cite{OG_WBC} introduced whole body control frameworks that manage multiple operational tasks using strict priority hierarchies. A modern realization of this is Task Space Inverse Dynamics (TSID) \cite{OG_TSID}, which formulates the control problem as an instantaneous quadratic program to resolve joint torques. Dietrich et al. \cite{Dietrich} demonstrated the power of this approach in their base architecture for reactive whole body control, enabling dynamic mobile manipulation by utilizing the vast null space of highly redundant systems.
 
-    Don't forget to correctly cite your sources \cite{art1}.
+    Similar to reactive controllers, predictive planning handles future constraints. Model Predictive Control (MPC) has been applied to mobile manipulators by Avanzini et al. \cite{OG_MPC} to anticipate collisions over a receding horizon. Recent breakthroughs have drastically improved the fluidity of these planners.
+    Notably, Wang et al. \cite{Wang} introduced a Whole Body MPC framework for mobile manipulation that integrates task priority transitions across both task and time dimensions. This framework enables smooth behavioral shifts reducing transition velocity spikes by 53\% while maintaining high computational reactivity.
+
+    Simultaneously, the integration of perception directly into control has seen major leaps. Falanga et al.\cite{Active_Perception} introduced Perception-Aware MPC (PAMPC) for quadrotors, which explicitly models the coupling between vehicle dynamics and camera sensing. By treating perception as an optimization objective—maximizing target visibility while minimizing image-plane velocity to reduce blur—their framework elegantly resolves the inherent conflict between a quadrotor’s need to tilt for acceleration and its need to maintain a stable camera view. Translating this to complex manipulation, Bhardwaj et al. developed STORM\cite{STORM} for fast, reactive grasping. Pushing this to the current frontier, Hu et al.\cite{viz_aware_dynamic} proposed a unified system for visibility aware mobile grasping in dynamic environments. By coupling a velocity aware active perception policy directly with an iterative whole body planner, their system continuously avoids dynamic obstacles while keeping the target in sight, significantly boosting grasp success rates in unknown environments.
+
+    % \section{....}
+    % Use as many sections as you need in your related work to group content into logical groups
+
+    % Don't forget to correctly cite your sources \cite{art1}.
     \section{Limitations of previous work}
+    \subsection{Limitation and Deficits in the State of the Art}
+    % \begin{itemize}
+    %     \item List the deficits that you have discovered in the related work and explain them such that a person who is not deep into the technical details can still understand them.
+    %     For each deficit, provide at least two references
+    %     \item You should reference and briefly discuss at least the ``top twelve'' related works
+    % \end{itemize}
+    Despite rapid advancements, realizing a completely fluid, occlusion aware mobile manipulator reveals several critical deficits in the current state of the art, which this thesis aims to address:
+
+    \textbf{1. The Perception Action Decoupling} \\
+    In many commercial and academic robotic systems, moving the robot and looking for the target are treated as separate, sequential steps. If a person walks between the robot and the table, the robot is forced to freeze and restart its planning pipeline. As identified by Hu et al. and Cognetti et al., treating moving and seeing as decoupled objectives fails to guarantee safety when unobserved dynamic obstacles intersect the robot's path. Because these systems do not continuously adjust their entire kinematic chain to maintain a clear line of sight during motion, they suffer from severe operational delays.
+
+    \textbf{2. The Computational Frequency Mismatch} \\
+    Robots rely on a predictive planner to anticipate future obstacles (e.g., MPC) and a high frequency reflex system to maintain physical balance and torque limits (e.g., TSID). The deficit lies in their coupling. While recent methods like the WBMPC by Wang et al.\cite{Wang} achieve impressive computational times, the MPC still operates at a fundamentally lower frequency (e.g., 20--50 Hz) compared to the instant 1000 Hz requirement of the TSID. Bridging this predictive planner with the instantaneous reactive controller often causes the reflex system to act on "stale" references, leading to jerky, unsafe, or oscillating movements during dynamic evasion maneuvers.
+
+    \textbf{3. The Contraints of Visibility} \\
+    Unlike physical distance, which changes gradually, a line of sight is mathematically binary: it is either perfectly clear or completely blocked by an edge. In optimization mathematics, this creates sharp, non convex constraints. When the robot's predictive planner attempts to calculate a smooth path while enforcing these visual constraints, the underlying algorithms frequently get trapped in localized dead ends. When the solver fails to find a smooth mathematical gradient, the physical robot freezes even if an obvious alternative path exists just a few centimeters away.
 \end{document}

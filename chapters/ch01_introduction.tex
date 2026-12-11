@@ -2,34 +2,53 @@
 \documentclass[report.tex]{subfiles}
 \begin{document}
     \chapter{Introduction}
+    Imagine a mobile robot tasked with fetching a glass of water from a cluttered kitchen table or harvesting fruit in a busy agricultural greenhouse. Traditional robotic architectures approach these tasks sequentially: the robot drives to a predefined location, stops completely, uses its sensors to locate the target, plans a trajectory for its arm, and finally executes the grasp. However, the real world is rarely static. If a person walks by or an obstacle unexpectedly blocks the robot's line of sight midmotion, this disjointed "stop and look" paradigm forces the system to freeze, reperceive, and replan. This approach introduces severe operational latency and often fails entirely in dynamic, unpredictable environments.
 
-    \lipsum[1-5]
+    This Master's thesis shifts away from this discrete sequence toward a continuous, fluid orchestration of perception and action, a paradigm known as Manipulation On the Move\cite{MotM}. The primary objective is to design, implement, and evaluate a unified Whole Body Control (WBC) architecture for a highly actuated wheeled mobile manipulator. Specifically, the system will seamlessly couple a visibility aware Model Predictive Control (MPC) planner with a high frequency Task Space Inverse Dynamics (TSID) controller. This framework allows the robot to dynamically adjust both its wheeled base and multi link arm on the move, actively occluding to keep its target in sight while smoothly executing its reaching and grasping motion.
+
+    The core scientific challenge lies in bridging two distinct mathematical paradigms without destabilizing the physical robot. The predictive MPC, which handles complex, non convex visibility constraints, is computationally expensive and operates at a lower frequency (e.g., 20--50 Hz). Conversely, the reactive TSID execution layer must resolve rigid body dynamics and strictly enforce torque limits at a millisecond level (e.g., 500--1000 Hz). Successfully coupling these multi rate systems to guarantee occlusion free manipulation without introducing freezing behaviors or destructive joint oscillations constitutes the primary technical hurdle of this work.
+
+    % \lipsum[1-5]
     \section{Motivation}
-    \subsection{...}
+    % \subsection{...}
 
-    \lipsum[6-10]
+    % \lipsum[6-10]
 
-    \subsection{...}
+    % \subsection{...}
 
 
     \section{Challenges and Difficulties}
-    \subsection{...}
+    % \subsection{...}
 
-    \lipsum[11-15]
+    % \lipsum[11-15]
 
-    \subsection{...}
+    % \subsection{...}
 
-    \subsection{...}
+    % \subsection{...}
 
 
 
     \section{Problem Statement}
-    \subsection{...}
+    % \subsection{...}
+    The core problem addressed in this thesis is the lack of a tight, dynamically consistent coupling between long-horizon predictive perception planning and high-frequency reactive execution for mobile manipulators operating in uncertain environments. While existing frameworks handle either long-term collision/visibility avoidance (MPC) or instantaneous, high-frequency torque/acceleration safety limits (TSID), a unified, multi-rate architecture that bridges these paradigms for *Manipulation On the Move* remains an open challenge.
 
-    \lipsum[21-30]
+    Specifically, this research tackles the operational bottleneck where a robot must continuously execute a reach-and-grasp task without stopping, even when its line of sight to the target is threatened by dynamic obstacles. Resolving this requires answering a primary research question supported by three critical sub-problems:
 
-    \subsection{...}
+    \subsection{Research Questions}
+    \begin{itemize}
+    \item \textbf{Primary Question:} How can a low-frequency, visibility-aware Model Predictive Control (MPC) planner be continuously and stably coupled with a high-frequency Task Space Inverse Dynamics (TSID) whole-body controller to enable smooth, occlusion-free mobile manipulation in dynamic environments?
+
+    \item \textbf{Supporting Question 1 (Mathematical Formulation):} How can the inherently binary, non-convex constraint of visual line-of-sight be formulated into a smooth, continuous differentiability-friendly cost function within the MPC to yield physically realizable task-space trajectories?
+
+    \item \textbf{Supporting Question 2 (Multi-Rate Bridging):} How can the high-frequency TSID execution layer consume lower-frequency, potentially asynchronous references from the MPC without inducing joint oscillations, chattering, or command-lag instabilities?
+
+    \item \textbf{Supporting Question 3 (Dynamic Resiliency):} How does the coupled framework dynamically re-prioritize task hierarchies when sudden, unpredicted fast-moving occlusions temporarily violate the predictive horizon of the planner?
+    \end{itemize}
+
+    % \lipsum[21-30]
+
+    % \subsection{...}
 
 
-    \subsection{...}
+    % \subsection{...}
 \end{document}
