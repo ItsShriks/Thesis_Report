@@ -224,3 +224,6 @@ TSWLatexianTemp*
 
 # standalone packages
 *.sta
+
+## Build output (all latexmk output goes here, see .latexmkrc)
+.build/
