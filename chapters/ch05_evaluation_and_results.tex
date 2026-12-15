@@ -1,18 +1,105 @@
 %!TEX root = ../report.tex
 \documentclass[report.tex]{subfiles}
 \begin{document}
-    \chapter{Evaluation and Results}
+    \chapter{Evaluation and Results}\label{ch:evaluation}
 
-    \section{Experiment Description}
-
-    Describe the experiments/evaluation you are performing to analyse your method.
+    \section{Evaluation Questions}
+    \begin{plan}
+        \item Q1: is the whole system better than earlier approaches (MT against B1, B2 and B3)?
+        \item Q2: does prediction help (MT against A2, A3 and A2+3)?
+        \item Q3: does visibility in the plan help (MT against A1)?
+        \item Q4: do VGN, the strict hierarchy and the MPC rate matter (A9, A6, A8)?
+        \item Q5: does the simulation predict the ranking on the real robot?
+        \item Link each question to the research question it answers.
+    \end{plan}
 
     \section{Experimental Setup}
+    \subsection{Scenarios}
+    \begin{plan}
+        \item S0: static ball on an empty table. S1: static ball in clutter. S2: rolling ball. S3: rolling ball behind a static wall.
+        \item S4: static ball with a crossing panel. S5: rolling ball with a crossing panel, the main case.
+        \item S6: static ball behind a box. S7: a panel that appears suddenly.
+    \end{plan}
+    \plannedfigure{fig:scenarios}{The eight simulated scenarios S0 to S7.}{Grid of MuJoCo renders with arrows for moving objects.}
+    \subsection{Objects}
+    \begin{plan}
+        \item Rolling: red ball, tennis ball, tomato can on its side. Static: sponge and one box.
+    \end{plan}
+    \plannedfigure{fig:objects}{Objects used on the real robot.}{One photo of all five objects with a scale.}
+    \subsection{Metrics}
+    \begin{plan}
+        \item Task: grasp success, failure mode, execution time.
+        \item Visibility: occluded time before the descent, longest occlusion, number of times the target is lost, centring error.
+        \item Motion and computation: end-effector error, jerk, joint-velocity energy above 2\,Hz, clearance, solve times.
+    \end{plan}
+    \plannedtable{tab:metrics}{Metrics and how each is measured.}{From section 4 of \texttt{notes/2026-11-24\_evaluation\_plan.md}.}
+    \subsection{Protocol and Statistics}
+    \begin{plan}
+        \item The same seeds for every method. Number of runs per block.
+        \item Success with Wilson 95\,\% intervals, other metrics as median and interquartile range.
+        \item Name the tests that were run and keep them the same in every table: Wilcoxon signed-rank for paired metrics, Fisher or McNemar for success, with Holm correction.
+    \end{plan}
+    \plannedtable{tab:blocks}{Experiment blocks, with methods, scenarios and number of runs.}{Blocks 1 to 5 from \texttt{notes/2026-12-11\_experiment\_design.md}.}
 
-    Describe your experimental setup in detail.
+    \section{Simulation Results}
+    \subsection{Comparison with the Baselines}
+    \begin{plan}
+        \item H1a: B1 succeeds as often as MT in static scenes but takes much longer.
+        \item H1b: MT beats B2 and B3 on success and occluded time once something moves.
+        \item H1c: B3 beats B2, because reactive visibility already helps a little.
+        \item For each hypothesis, say whether the data support it.
+    \end{plan}
+    \plannedtable{tab:results-baselines}{Success, occluded time and execution time of MT, B1, B2 and B3 per scenario.}{Block 1, output of \texttt{thesis.sh analyze}.}
+    \subsection{Effect of Prediction and Visibility Planning}
+    \begin{plan}
+        \item A1: more occluded time wherever something blocks the view.
+        \item A2: the camera moves too late in S4 and S5. No difference is expected in S7, where the occluder cannot be predicted.
+        \item A3: the arm lags behind a rolling ball.
+        \item A2+3: the largest drop in S5. If there is none, the main claim does not hold, and the text has to say so.
+    \end{plan}
+    \plannedtable{tab:results-ablations}{MT against A1, A2, A3 and A2+3.}{Block 2, only the scenarios in which each hypothesis predicts an effect.}
+    \plannedfigure{fig:speed-sweep}{Success and occluded time against ball speed in S5.}{Main figure. MT, B3 and A2+3 at 0.03, 0.05 and 0.08\,m/s with confidence intervals.}
+    \plannedfigure{fig:timeline}{One S5 run with and without prediction.}{Visibility of the target over time for MT and A2+3 on the same seed, with the moment the camera starts to move marked.}
+    \subsection{Supporting Design Choices}
+    \begin{plan}
+        \item VGN against grasping at the tracked centre, over seven objects in clutter (A9).
+        \item Delay of the MPC from 5 to 100\,ms (A8).
+        \item Strict against weighted hierarchy (A6).
+    \end{plan}
+    \plannedfigure{fig:delay-sweep}{Success and tracking error against MPC delay.}{Block 3, A8 in S2 and S5.}
 
-    \section{Results}
+    \section{Real-Robot Results}
+    \subsection{Setup}
+    \begin{plan}
+        \item MT, B1 and B2 with five objects and five trials each, 75 trials in total. A3 on the rolling objects adds 15 if time allows.
+        \item Static objects stand behind a box. Rolling objects are pushed by hand, so the speed is measured and reported for every trial.
+        \item Separate trials of MT with a crossing panel.
+    \end{plan}
+    \plannedfigure{fig:lab-setup}{Setup in the lab.}{Photo with the table, start line, box, external camera and robot start pose.}
+    \subsection{Comparison with the Baselines}
+    \begin{plan}
+        \item Pool over the objects, 25 trials per method. Five trials per cell are too few for a test per object.
+    \end{plan}
+    \plannedtable{tab:results-real}{Grasp success and time on the real robot, pooled over objects.}{Output of \texttt{thesis.sh tally} with Wilson intervals.}
+    \plannedfigure{fig:real-sequence}{MT grasps a rolling object while a panel crosses the view.}{Frames from the external camera with the wrist camera image below each.}
+    \subsection{Agreement Between Simulation and Robot}
+    \begin{plan}
+        \item The same objects and methods in simulation (Block 5), compared at similar object speeds.
+        \item Report whether the ranking of the methods is the same.
+    \end{plan}
+    \plannedfigure{fig:sim-real}{Success in simulation and on the robot.}{Paired bars for MT, B1 and B2 with intervals.}
 
-    Describe the results of your experiments in detail.
+    \section{Failure Analysis}
+    \begin{plan}
+        \item Count the failures by cause: target lost, missed grasp, slip, timeout, collision.
+        \item Explain failures on rolling objects. In the test batch of 29 November, MT succeeded in one of six rolling runs and B3 in four of six.
+        \item Two or three examples with images.
+    \end{plan}
+    \plannedfigure{fig:failures}{Failure causes per method.}{Stacked bars, simulation and real robot side by side.}
 
+    \section{Discussion}
+    \begin{plan}
+        \item Answer Q1 to Q5, one paragraph each.
+        \item Where prediction does not help, and why.
+    \end{plan}
 \end{document}

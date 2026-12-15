@@ -1,14 +1,18 @@
 %!TEX root = ../report.tex
 \documentclass[report.tex]{subfiles}
 \begin{document}
-
-    \chapter{Design Details}
-    Your first appendix
-
     \chapter{Parameters}
-    Your second chapter appendix
+    \begin{plan}
+        \item Weights and limits of the QP and the MPC, the shadow field, the tracker and the realism layer.
+        \item The command-line switches that define each method.
+    \end{plan}
+    \plannedtable{tab:parameters}{Parameters of the controller, planner and tracker.}{Name, symbol, value and unit, from the code version that produced the results.}
 
-    \chapter{[in the case of using AI-assistants] Description of AI-Generated Content}
-    Describe in detail what content was generated using an AI assistant.
-    Name the AI assistant and how it was used (e.g. which prompts were used, and for which parts of the project).
+    \chapter{Additional Results}
+    \begin{plan}
+        \item Full tables per scenario and object that do not fit in Chapter~\ref{ch:evaluation}.
+    \end{plan}
+
+    \chapter{Description of AI-Generated Content}
+
 \end{document}

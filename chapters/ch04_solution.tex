@@ -1,11 +1,58 @@
 %!TEX root = ../report.tex
 \documentclass[report.tex]{subfiles}
 \begin{document}
-    \chapter{Solution}
+    \chapter{Solution}\label{ch:solution}
 
-    Your main contributions go here
+    \section{Robot Platform}
+    \begin{plan}
+        \item Neobotix MMO-700 with omnidirectional base, UR5e arm, Robotiq 2F-85 gripper and a RealSense camera on the gripper.
+        \item Calibration of the gripper camera without a marker.
+        \item What runs on the robot and what runs on the external PC, and the Wi-Fi link between them.
+    \end{plan}
+    \plannedfigure{fig:robot}{The robot with its sensors and gripper.}{Photo with labels for base, arm, gripper, wrist camera, head camera and laser scanners.}
+    \plannedtable{tab:hardware}{Hardware components and the rates of their interfaces.}{Component, interface, rate and measured latency.}
 
-    \section{Proposed algorithm}
+    \section{Software Architecture}
+    \begin{plan}
+        \item ROS 2 nodes, topics and rates.
+        \item The control loop at 50\,Hz: state, tracker, MPC, QP, command. MPC and QP share this loop.
+        \item VGN runs in its own process, so inference does not block the loop.
+        \item The same controller runs in MuJoCo and on the robot. Only the world interface changes.
+        \item Computation times of MPC and QP.
+    \end{plan}
+    \plannedfigure{fig:ros-architecture}{ROS 2 nodes and topics with their rates.}{Node graph, split into robot and external PC.}
 
-    \section{Implementation details}
+    \section{Baselines}
+    \begin{plan}
+        \item All methods share controller, perception, grasp source and limits. Only the decision layer changes.
+        \item B1: stop, look, then reach, and halt while the object is occluded (baseline A of the proposal).
+        \item B2: reactive manipulation on the move, following \cite{MotM}. Say which parts of the published system were not reproduced.
+        \item B3: B2 with camera aiming and a reactive line-of-sight push, without MPC or prediction (baseline B of the proposal).
+    \end{plan}
+    \plannedtable{tab:baselines}{Components of the full method (MT) and the baselines B1 to B3.}{From \texttt{notes/2026-11-28\_baselines\_ablations.md}, section 2.}
+
+    \section{Ablations}
+    \begin{plan}
+        \item Each ablation changes one part of MT and has a hypothesis of its own.
+        \item A1 to A3 and A2+3 test the claim: visibility in the plan, occluder prediction, object prediction, and no prediction at all.
+        \item A6, A8 and A9 test supporting choices: hierarchy, MPC rate and delay, VGN.
+        \item A4, A5 and A7 justify engineering choices and are reported in Chapter~\ref{ch:methodology}.
+    \end{plan}
+    \plannedtable{tab:ablations}{Ablations, the part each one removes and its hypothesis.}{A1 to A9 and A2+3, with scenarios, from \texttt{notes/2026-12-11\_experiment\_design.md}.}
+
+    \section{Simulation and Realism Layer}
+    \begin{plan}
+        \item MuJoCo model of the robot, table, objects and occluders.
+        \item The realism layer adds depth and colour noise, late and missed detections, odometry drift, network delay and gripper delay.
+        \item Which values were measured on the robot (151 runs) and which are nominal.
+    \end{plan}
+    \plannedtable{tab:realism}{Parameters of the realism layer, measured or nominal.}{From the header of \texttt{sim\_realism.py}.}
+    \plannedfigure{fig:realism}{Detection latency and control period on the robot and in simulation.}{Two histograms from \texttt{test/compare\_realism.py}.}
+
+    \section{Tools}
+    \begin{plan}
+        \item Web interface for choosing a method, starting a run and recording its outcome.
+        \item Scripts that run the batches, collect the logs and compute the statistics.
+    \end{plan}
+    \plannedfigure{fig:web-gui}{Web interface during a run.}{Screenshot with the live top view.}
 \end{document}

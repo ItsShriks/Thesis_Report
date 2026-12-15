@@ -8,14 +8,35 @@
 
     The core scientific challenge lies in bridging two distinct mathematical paradigms without destabilizing the physical robot. The predictive MPC, which handles complex, non convex visibility constraints, is computationally expensive and operates at a lower frequency (e.g., 20--50 Hz). Conversely, the reactive TSID execution layer must resolve rigid body dynamics and strictly enforce torque limits at a millisecond level (e.g., 500--1000 Hz). Successfully coupling these multi rate systems to guarantee occlusion free manipulation without introducing freezing behaviors or destructive joint oscillations constitutes the primary technical hurdle of this work.
 
+    \begin{plan}
+        \item Revise the two paragraphs above to match the system that was built: a velocity-level strict hierarchical QP on 9 DOF, with the MPC solved in the same loop at 50\,Hz. They still promise TSID at 500--1000\,Hz and multi-rate coupling.
+        \item State the claim on the first page: the robot plans the camera's visibility along the object's predicted path and the occluders' predicted sweep, so it moves before it loses sight of the object.
+    \end{plan}
+
+    \plannedfigure{fig:teaser}{The robot repositions its camera before a crossing panel hides the rolling ball.}{Three or four frames of one real or simulated run (scenario S5) with the line of sight drawn in.}
+
     \section{Motivation}
-    % \subsection{...}
+    \begin{plan}
+        \item Stop-and-look costs time, and the robot has no answer when the object moves or something blocks the view.
+        \item Manipulation on the move saves that time \cite{MotM,burgess-limerick_reactive_2024}, but assumes that the object stays visible.
+        \item Example tasks: picking from a conveyor or a shared table, and handling objects while people walk past.
+    \end{plan}
 
     \section{Challenges and Difficulties}
-    % \subsection{...}
+    \begin{plan}
+        \item One set of 9 joints has to drive, reach and keep the camera on the object.
+        \item Line of sight is either clear or blocked, so it gives an optimiser no gradient.
+        \item The robot sees the object late and with noise: the median detection latency measured on the robot is 94\,ms.
+        \item Occluders that move have to be predicted along with the object.
+    \end{plan}
 
     \section{Problem Statement}
-    % \subsection{...}
+    \begin{plan}
+        \item Rewrite the problem around prediction of occlusion. The paragraphs below describe the MPC/TSID coupling from the proposal.
+        \item Supporting Question 2 needs new wording, agreed with the supervisors. Suggestion: does predicting occlusions along the object's forecast path reduce occluded time and failed grasps, compared with reacting to occlusion?
+        \item The multi-rate question remains as ablation A8.
+    \end{plan}
+
     The core problem addressed in this thesis is the lack of a tight, dynamically consistent coupling between long-horizon predictive perception planning and high-frequency reactive execution for mobile manipulators operating in uncertain environments. While existing frameworks handle either long-term collision/visibility avoidance (MPC) or instantaneous, high-frequency torque/acceleration safety limits (TSID), a unified, multi-rate architecture that bridges these paradigms for *Manipulation On the Move* remains an open challenge.
 
     Specifically, this research tackles the operational bottleneck where a robot must continuously execute a reach-and-grasp task without stopping, even when its line of sight to the target is threatened by dynamic obstacles. Resolving this requires answering a primary research question supported by three critical sub-problems:
@@ -30,5 +51,18 @@
 
     \item \textbf{Supporting Question 3 (Dynamic Resiliency):} How does the coupled framework dynamically re-prioritize task hierarchies when sudden, unpredicted fast-moving occlusions temporarily violate the predictive horizon of the planner?
     \end{itemize}
+
+    \section{Contributions}
+    \begin{plan}
+        \item An interception MPC whose visibility cost uses the predicted object path and the predicted occluder sweep.
+        \item Its coupling to a strict hierarchical QP on a 9-DOF wheeled manipulator, with tracking that accounts for detection latency.
+        \item An evaluation against three baselines and an ablation of each part, in simulation and on the real robot.
+        \item Check the wording against Qian et al.\ \cite{qian_object-_2026} and Gao et al.\ \cite{gao_belta_2026} before claiming anything as first.
+    \end{plan}
+
+    \section{Thesis Outline}
+    \begin{plan}
+        \item One sentence per chapter.
+    \end{plan}
 
 \end{document}

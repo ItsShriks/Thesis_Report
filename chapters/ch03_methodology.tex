@@ -1,12 +1,101 @@
 %!TEX root = ../report.tex
 \documentclass[report.tex]{subfiles}
 \begin{document}
-    \chapter{Methodology}
+    \chapter{Methodology}\label{ch:methodology}
 
-    How you are planning to test/compare/evaluate your research.
-    Criteria used.
+    \section{System Overview}
+    \begin{plan}
+        \item Data flow: camera, detector, tracker, interception MPC, whole-body QP, robot. VGN and the table map feed in from the side.
+        \item The phases of a run: drive, scan on the move, pre-grasp, descend, grasp, lift, hold. Every phase uses the same QP and only its tasks change.
+        \item Notation and frames: odom, base, end effector, camera.
+    \end{plan}
+    \plannedfigure{fig:system-overview}{Overview of the method, from camera image to joint velocities.}{Block diagram with the rate of each block and the new parts (prediction in the visibility cost) marked.}
+    \plannedfigure{fig:phases}{Phases of a run and the tasks active in each.}{State diagram, from the phase table at the top of \texttt{active\_perception\_wbc.py}.}
 
-    \section{Setup}
+    \section{Whole-Body Controller}
+    \subsection{Kinematic Model}
+    \begin{plan}
+        \item Nine velocities, $u = [v_x, v_y, \omega_z, \dot q_1, \dots, \dot q_6]$, and the whole-body Jacobian $J_{wb}$ including the lever arm of the base rotation.
+        \item Why velocity level: the UR5e and the base take velocity commands, and the base has no torque interface.
+    \end{plan}
+    \subsection{Strict Task Hierarchy}
+    \begin{plan}
+        \item Priorities: end-effector pose, then base, then posture. One constrained least-squares problem per level, and each level keeps what the levels above achieved.
+        \item Comparison with a single weighted QP (ablation A6).
+        \item Camera aiming as a visibility task at the posture level while the hand is free.
+    \end{plan}
+    \subsection{Constraints}
+    \begin{plan}
+        \item Limits on joint position, velocity and acceleration.
+        \item Collision avoidance for the arm and the base.
+    \end{plan}
+    \plannedfigure{fig:hierarchy}{Task levels of the strict hierarchical QP.}{The levels with their cost terms, and the constraints shared by all of them.}
 
-    \section{Experimental Design}
+    \section{Interception MPC}
+    \begin{plan}
+        \item A double integrator per axis, with a horizon of $15 \times 0.1$\,s.
+        \item Cost: $\sum_k w_p \lVert p_k - o_k \rVert^2 + w_v \lVert v_k - \dot o_k \rVert^2 + w_a \lVert a_k \rVert^2$ with $|a_k| \le a_{\max}$, where $o_k$ is the predicted object path.
+        \item Matching the object's velocity makes the gripper arrive moving with it.
+        \item Solved per axis as bounded least squares. The first step becomes the reference of the QP, and a leash keeps that reference close to the real end effector.
+    \end{plan}
+    \plannedfigure{fig:mpc-interception}{Planned end-effector path meeting the predicted path of a rolling ball.}{Top view of one tick from a logged S2 run: object path, plan and end effector.}
+
+    \section{Predictive Visibility Cost}
+    \begin{plan}
+        \item This section holds the main contribution and needs the most detail.
+    \end{plan}
+    \subsection{Shadow Field of the Target}
+    \begin{plan}
+        \item The target as a light source, after Ibrahim et al.\ \cite{ibrahim_whole-body_2022}: $F \in [0,1]$ is the likelihood that the target is visible from a voxel.
+        \item Computed in shells outward from the target, with trilinear interpolation, so that the edge of a shadow is smooth.
+        \item A weak blurred copy of $F$ gives a gradient inside a full shadow.
+        \item State clearly which parts come from \cite{ibrahim_whole-body_2022} and which were changed.
+    \end{plan}
+    \plannedfigure{fig:shadow-field}{Shadow field of a target behind a box, compared with binary ray casting.}{Horizontal slice of $F$ next to the binary result, from \texttt{visibility\_field.py}.}
+    \subsection{Visibility Along the Predicted Object Path}
+    \begin{plan}
+        \item Added cost: $w \sum_k -\log(F(p_k + r_{cam}) + \varepsilon)$ for the camera along the plan.
+        \item Explain how the field follows the target and how the prediction of the object enters the plan.
+        \item The weight fades to zero near the goal of each phase, so the grasp is still reached.
+    \end{plan}
+    \subsection{Predicted Sweep of Moving Occluders}
+    \begin{plan}
+        \item A moving occluder enters the field at its poses 0, 0.25, 0.5, 0.75 and 1\,s ahead.
+        \item The camera therefore leaves the future shadow before the occluder arrives. Ablation A2 removes this.
+    \end{plan}
+    \plannedfigure{fig:occluder-sweep}{Shadow field with and without the predicted occluder sweep.}{The same instant of an S5 run with \texttt{--vis\_occ\_predict} on and off, with both planned camera paths.}
+    \subsection{Solving the Non-Convex Problem}
+    \begin{plan}
+        \item Linearise the visibility term around the previous plan and add a proximal term, with two iterations per tick that continue across ticks.
+        \item The linearised problem stays separable per axis.
+    \end{plan}
+    \subsection{Steering the Camera While Driving}
+    \begin{plan}
+        \item The gradient of the field steers the camera in the QP before the reach starts (ablation A4).
+        \item Choice of the approach side by line of sight in the table map.
+    \end{plan}
+
+    \section{Object Tracking}
+    \begin{plan}
+        \item Extended Kalman filter on position and velocity in the table plane, with rolling friction.
+        \item Measurement noise grows while the arm swings the camera. Outliers are gated, and a small velocity counts as static until it is significant.
+        \item Each detection enters at its capture time, which compensates for the latency (ablation A7).
+        \item Why the EKF replaced the least-squares tracker (ablation A5), with one number from Block 4.
+    \end{plan}
+    \plannedfigure{fig:tracking}{Estimated and true ball position with and without latency compensation.}{Simulated S2 run with the realism layer, A7 against MT.}
+
+    \section{Perception}
+    \begin{plan}
+        \item Object detection from colour profiles taught on the robot, and the object centre from the depth points on its top.
+        \item Table map from the depth frames of the wrist camera.
+        \item Grasp candidates from VGN \cite{breyer_volumetric_2021} on a TSDF of views taken while driving, and the checks a candidate has to pass (ablation A9).
+    \end{plan}
+    \plannedfigure{fig:perception}{From camera image to grasp: detection, TSDF and VGN candidates.}{Three panels from one real run.}
+
+    \section{Safety}
+    \begin{plan}
+        \item Minimum distances to the table, obstacles and the robot itself, as hard constraints of the QP.
+        \item Contact stop from the wrist force of the UR5e.
+        \item Command watchdogs on arm and base, and the laser scanners' protective field.
+    \end{plan}
 \end{document}

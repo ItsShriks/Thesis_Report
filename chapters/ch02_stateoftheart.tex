@@ -3,23 +3,59 @@
 \begin{document}
     \chapter{State of the Art}
 
+    \begin{plan}
+        \item Open with the two questions that sort the related work: does the target move, and does the method reason about occlusion before it happens?
+    \end{plan}
+
+    \section{Whole-Body Control}
     The challenge of controlling high degree of freedom mobile manipulators has historically been approached by decoupling the base navigation from the arm manipulation. However, the demand for fluid, dynamic execution has driven the field toward unified frameworks. Foundational to this is the Operational Space Formulation pioneered by Khatib \cite{THEFIRST_TSID}, which allowed researchers to control redundant robots by defining tasks directly in the Cartesian space. Building on this, Sentis and Khatib \cite{OG_WBC} introduced whole body control frameworks that manage multiple operational tasks using strict priority hierarchies. A modern realization of this is Task Space Inverse Dynamics (TSID) \cite{OG_TSID}, which formulates the control problem as an instantaneous quadratic program to resolve joint torques. Dietrich et al. \cite{Dietrich} demonstrated the power of this approach in their base architecture for reactive whole body control, enabling dynamic mobile manipulation by utilizing the vast null space of highly redundant systems.
 
+    \begin{plan}
+        \item Add velocity-level QP control of base and arm \cite{haviland_control_2022}. The controller in this thesis belongs to this class and is not a torque-level TSID.
+        \item Recent whole-body controllers for other platforms: wheel-legged \cite{chen_whole-body_2025} and learned policies with a QP layer \cite{dong_m4diffuser_2026}.
+    \end{plan}
+
+    \section{Model Predictive Control for Mobile Manipulation}
     Similar to reactive controllers, predictive planning handles future constraints. Model Predictive Control (MPC) has been applied to mobile manipulators by Avanzini et al. \cite{OG_MPC} to anticipate collisions over a receding horizon. Recent breakthroughs have drastically improved the fluidity of these planners.
     Notably, Wang et al. \cite{Wang} introduced a Whole Body MPC framework for mobile manipulation that integrates task priority transitions across both task and time dimensions. This framework enables smooth behavioral shifts reducing transition velocity spikes by 53\% while maintaining high computational reactivity.
 
+    \begin{plan}
+        \item Hierarchical MPC for end-effector tracking \cite{wang_hierarchical_2025} and replanning in uncertain environments \cite{lei_mpc-based_2022}.
+        \item What these planners leave out: none of them asks whether the camera can still see the target.
+    \end{plan}
+
+    \section{Manipulation on the Move}
+    \begin{plan}
+        \item The architecture of Burgess-Limerick et al.\ \cite{MotM}, the reactive base controller \cite{burgess-limerick_reactive_2024} and the PhD thesis \cite{burgess-limerick_manipulation_2024}. This is the main baseline (B2).
+        \item The result of over 99\,\% success in 120 trials and up to 48\,\% less time belongs to \cite{MotM}.
+        \item Using the approach to perceive, for static objects \cite{naik_pre-grasp_2024,naik_pre-grasp_2024-1}, and planning base poses \cite{naik_basenet_2024}.
+        \item Their limit: no model of visibility and no prediction of occlusion.
+    \end{plan}
+
+    \section{Visibility and Active Perception}
     Simultaneously, the integration of perception directly into control has seen major leaps. Falanga et al.\cite{Active_Perception} introduced Perception-Aware MPC (PAMPC) for quadrotors, which explicitly models the coupling between vehicle dynamics and camera sensing. By treating perception as an optimization objective—maximizing target visibility while minimizing image-plane velocity to reduce blur—their framework elegantly resolves the inherent conflict between a quadrotor’s need to tilt for acceleration and its need to maintain a stable camera view. Translating this to complex manipulation, Bhardwaj et al. developed STORM\cite{STORM} for fast, reactive grasping. Pushing this to the current frontier, Hu et al.\cite{viz_aware_dynamic} proposed a unified system for visibility aware mobile grasping in dynamic environments. By coupling a velocity aware active perception policy directly with an iterative whole body planner, their system continuously avoids dynamic obstacles while keeping the target in sight, significantly boosting grasp success rates in unknown environments.
 
-    % \section{....}
-    % Use as many sections as you need in your related work to group content into logical groups
+    \begin{plan}
+        \item Keeping an object in view while walking, by visual servoing \cite{mansard_visually-guided_2007}: reactive visibility, the idea behind baseline B3.
+        \item The shadow field of Ibrahim et al.\ \cite{ibrahim_whole-body_2022}, which Chapter~\ref{ch:methodology} builds on.
+        \item Information gain for grasping static objects \cite{jauhri_active-perceptive_2024}.
+        \item Visibility of a moving target during tracking, without grasping (check against the full text) \cite{gao_belta_2026}.
+        \item One paragraph on the difference to Qian et al.\ \cite{qian_object-_2026}: they choose views that keep the map correct during navigation; this thesis keeps a moving grasp target visible, with predicted occluders.
+        \item Still missing in Zotero: Visibility Maximization Controller (arXiv 2202.12557), the closest reactive method.
+    \end{plan}
+
+    \section{Grasp Synthesis and Dynamic Grasping}
+    \begin{plan}
+        \item VGN \cite{breyer_volumetric_2021}, used here for grasps from views taken on the move. Alternatives: vMF-Contact \cite{shi_vmf-contact_2024} and DiNBV-Grasp \cite{xie_dinbv-grasp_2026}.
+        \item Grasping moving objects: MotionGrasp \cite{chen_motiongrasp_2025} and the DGBench benchmark \cite{burgess-limerick_dgbench_2022}.
+        \item Still missing in Zotero: DynaMOMA (arXiv 2606.25295) and GAMMA (arXiv 2309.15459).
+    \end{plan}
+
+    \section{Comparison of Related Work}
+    \plannedtable{tab:related-work}{Related work compared by target, visibility, prediction, whole-body motion and real-robot evidence.}{Rows: \cite{MotM}, \cite{viz_aware_dynamic}, \cite{ibrahim_whole-body_2022}, \cite{jauhri_active-perceptive_2024}, \cite{qian_object-_2026}, \cite{gao_belta_2026}, \cite{mansard_visually-guided_2007}, \cite{Wang}, this thesis.}
 
     \section{Limitations of previous work}
     \subsection{Limitation and Deficits in the State of the Art}
-    % \begin{itemize}
-    %     \item List the deficits that you have discovered in the related work and explain them such that a person who is not deep into the technical details can still understand them.
-    %     For each deficit, provide at least two references
-    %     \item You should reference and briefly discuss at least the ``top twelve'' related works
-    % \end{itemize}
     Despite rapid advancements, realizing a completely fluid, occlusion aware mobile manipulator reveals several critical deficits in the current state of the art, which this thesis aims to address:
 
     \textbf{1. The Perception Action Decoupling} \\
@@ -30,4 +66,8 @@
 
     \textbf{3. The Contraints of Visibility} \\
     Unlike physical distance, which changes gradually, a line of sight is mathematically binary: it is either perfectly clear or completely blocked by an edge. In optimization mathematics, this creates sharp, non convex constraints. When the robot's predictive planner attempts to calculate a smooth path while enforcing these visual constraints, the underlying algorithms frequently get trapped in localized dead ends. When the solver fails to find a smooth mathematical gradient, the physical robot freezes even if an obvious alternative path exists just a few centimeters away.
+
+    \begin{plan}
+        \item Deficit 2 describes the MPC/TSID rate mismatch, which this system does not have. Replace it with the gap the thesis addresses: no method combines a moving target, predicted occlusion, a whole-body grasp without stopping and real-robot results.
+    \end{plan}
 \end{document}

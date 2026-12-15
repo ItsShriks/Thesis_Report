@@ -1,11 +1,41 @@
 %!TEX root = ../report.tex
 \documentclass[report.tex]{subfiles}
 \begin{document}
-    \chapter{Conclusions}
+    \chapter{Conclusions}\label{ch:conclusion}
+
+    \section{Summary}
+    \begin{plan}
+        \item Problem, method and main result with its numbers, in one or two paragraphs.
+    \end{plan}
+
+    \section{Answers to the Research Questions}
+    \begin{plan}
+        \item One paragraph per question, each pointing to the result in Chapter~\ref{ch:evaluation} that answers it.
+    \end{plan}
 
     \section{Contributions}
+    \begin{plan}
+        \item The list from Chapter 1, now with evidence for each item.
+    \end{plan}
 
-    \section{Lessons learned}
+    \section{Limitations}
+    \begin{plan}
+        \item Occluder motion is known exactly in simulation. Update this if the tracker for the real panel works.
+        \item Few real trials, and hand-pushed objects whose speed varies.
+        \item Only slow objects on a table, at 0.03 to 0.08\,m/s in simulation.
+        \item Control at velocity level, without contact dynamics.
+    \end{plan}
 
-    \section{Future work}
+    \section{Lessons Learned}
+    \begin{plan}
+        \item A fault in the realism layer kept the gripper from closing, and batches before 28 November had to be discarded. What would have caught it earlier?
+        \item What transferred from simulation to the robot and what did not.
+    \end{plan}
+
+    \section{Future Work}
+    \begin{plan}
+        \item Tracking and predicting real occluders, such as people.
+        \item Faster objects and paths that are not straight.
+        \item Other end effectors, such as the Ability Hand.
+    \end{plan}
 \end{document}
