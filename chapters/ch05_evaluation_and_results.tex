@@ -5,12 +5,14 @@
 
     \section{Evaluation Questions}
     \begin{plan}
-        \item Q1: is the whole system better than earlier approaches (MT against B1, B2 and B3)?
-        \item Q2: does prediction help (MT against A2, A3 and A2+3)?
+        \item Claim of the thesis (to be confirmed by the supervisors): predicting the object's motion makes grasping a rolling ball faster, but costs grasps, because the hand then closes on a ball that is still rolling. Planning visibility showed no measurable gain in the scenes tested.
+        \item Q1: is the whole system better than the reactive approaches (MT against B2 and B3)?
+        \item Q2: what does prediction gain and what does it cost (MT against A2, A3 and A2+3)?
         \item Q3: does visibility in the plan help (MT against A1)?
         \item Q4: do VGN, the strict hierarchy and the MPC rate matter (A9, A6, A8)?
         \item Q5: does the simulation predict the ranking on the real robot?
         \item Link each question to the research question it answers.
+        \item B1 (stop-and-look) was planned and is not compared: say so here, with the reason agreed with the supervisors.
     \end{plan}
 
     \section{Experimental Setup}
@@ -19,11 +21,13 @@
         \item S0: static ball on an empty table. S1: static ball in clutter. S2: rolling ball. S3: rolling ball behind a static wall.
         \item S4: static ball with a crossing panel. S5: rolling ball with a crossing panel, the main case.
         \item S6: static ball behind a box. S7: a panel that appears suddenly.
+        \item Ball speed at the start: 0.1\,m/s in S2 and S3; 0.08, 0.1 and 0.12\,m/s in S5. The ball slows down and stops after about 29\,cm.
     \end{plan}
     \plannedfigure{fig:scenarios}{The eight simulated scenarios S0 to S7.}{Grid of MuJoCo renders with arrows for moving objects.}
     \subsection{Objects}
     \begin{plan}
-        \item Rolling: red ball, tennis ball, tomato can on its side. Static: sponge and one box.
+        \item Main set in simulation: red ball. Sim twin: red ball and tomato can, still and rolling, milk box, Corny box.
+        \item Real robot: five objects, at least three of them rolling. Fill in once they are fixed (\texttt{notes/tasks.md}, 29 December).
     \end{plan}
     \plannedfigure{fig:objects}{Objects used on the real robot.}{One photo of all five objects with a scale.}
     \subsection{Metrics}
@@ -35,71 +39,100 @@
     \plannedtable{tab:metrics}{Metrics and how each is measured.}{From section 4 of \texttt{notes/2026-11-24\_evaluation\_plan.md}.}
     \subsection{Protocol and Statistics}
     \begin{plan}
-        \item The same seeds for every method. Number of runs per block.
+        \item The same seeds for every method: 50 per case, 20 in S0, S1 and for A4, A5 and A7. 2330 runs in the main set, 360 in the sim twin, 90 with the rolling can.
+        \item Runs that the simulator broke (object below the floor) are left out and counted per method.
         \item Success with Wilson 95\,\% intervals, other metrics as median and interquartile range.
-        \item Name the tests that were run and keep them the same in every table: Wilcoxon signed-rank for paired metrics, Fisher or McNemar for success, with Holm correction.
+        \item Name the tests that were run and keep them the same in every table: Wilcoxon signed-rank for paired metrics, Fisher or McNemar for success, with Holm correction over each block's table.
+        \item The hypotheses are the ones written before the runs. Each is reported with its result, also when it failed.
     \end{plan}
-    \plannedtable{tab:blocks}{Experiment blocks, with methods, scenarios and number of runs.}{Blocks 1 to 5 from \texttt{notes/2026-12-11\_experiment\_design.md}.}
+    \plannedtable{tab:blocks}{Experiment blocks, with methods, scenarios and number of runs.}{The blocks that were run: \texttt{runs/plan2\_corrected/blocks}, \texttt{runs/twin}, \texttt{runs/twin-can}.}
 
     \section{Simulation Results}
     \subsection{Comparison with the Baselines}
     \begin{plan}
-        \item H1a: B1 succeeds as often as MT in static scenes but takes much longer.
-        \item H1b: MT beats B2 and B3 on success and occluded time once something moves.
-        \item H1c: B3 beats B2, because reactive visibility already helps a little.
-        \item For each hypothesis, say whether the data support it.
+        \item H1a concerned B1 and was not tested.
+        \item H1b: MT beats B2 and B3 on success and occluded time once something moves. \textbf{Not supported.} S2: MT 35/50 (70\,\%), B2 42/47 (89\,\%), B3 46/49 (94\,\%). S3: 78, 78 and 79\,\%. S5 at 0.1\,m/s: 64, 76 and 78\,\%. No single difference is significant after correction.
+        \item Time in S2: MT closes the gripper 1.8\,s earlier than B2 and B3 (significant). The whole run is only about 1\,s shorter, which is not significant after correction.
+        \item Occluded time: 0.4 to 0.5\,s on average in S5 with every method. In S6, MT 9.5\,s against 11.9\,s (B2) and 12.3\,s (B3), not significant after correction; A1 has 9.5\,s too, so visibility in the plan is not the reason.
+        \item H1c: B3 beats B2. \textbf{Not supported}: similar in every scene with a moving object; the largest differences are in S1 (68 against 80\,\%) and S6 (73 against 84\,\%).
+        \item Static scenes (S0, S1, S4, S6, S7): no significant difference in success or time.
     \end{plan}
-    \plannedtable{tab:results-baselines}{Success, occluded time and execution time of MT, B1, B2 and B3 per scenario.}{Block 1, output of \texttt{thesis.sh analyze}.}
+    \plannedtable{tab:results-baselines}{Success, occluded time and execution time of MT, B2 and B3 per scenario.}{\texttt{runs/plan2\_corrected/blocks/baselines/summary.md}.}
+    \plannedfigure{fig:baselines}{Grasp success and time of MT, B2 and B3 per scenario.}{\texttt{by\_scenario\_overview.pdf} in \texttt{runs/plan2\_corrected/figures}.}
     \subsection{Effect of Prediction and Visibility Planning}
     \begin{plan}
-        \item A1: more occluded time wherever something blocks the view.
-        \item A2: the camera moves too late in S4 and S5. No difference is expected in S7, where the occluder cannot be predicted.
-        \item A3: the arm lags behind a rolling ball.
-        \item A2+3: the largest drop in S5. If there is none, the main claim does not hold, and the text has to say so.
+        \item A1 (no visibility in the plan), expected more occluded time. \textbf{Not supported}: equal in S6. Success is lower in S3 (59 against 78\,\%) and S5 (57 against 64\,\%), not significant.
+        \item A2 (no occluder prediction), expected the camera to move too late in S4 and S5. \textbf{Not supported}: S5 65 against 64\,\%, S4 84 against 88\,\%.
+        \item A3 (no object prediction), expected the arm to lag behind. \textbf{Supported for time}: successful runs take 2.6 to 3.0\,s longer in S2, S3 and S5 (significant). Success is not lower but higher: 86, 82 and 74\,\% against 70, 78 and 64\,\% (not significant).
+        \item A2+3 (no prediction), expected the largest drop in S5. \textbf{There is none}: 74\,\% against 64\,\% for MT, and 2.1\,s slower (significant). The original claim, that prediction and visibility planning grasp better, therefore does not hold, and the text has to say so.
+        \item Why the scenes may not show a visibility effect: in S5 the ball is hidden for only 0.4 to 0.5\,s on average with every method.
     \end{plan}
-    \plannedtable{tab:results-ablations}{MT against A1, A2, A3 and A2+3.}{Block 2, only the scenarios in which each hypothesis predicts an effect.}
-    \plannedfigure{fig:speed-sweep}{Success and occluded time against ball speed in S5.}{Main figure. MT, B3 and A2+3 at 0.03, 0.05 and 0.08\,m/s with confidence intervals.}
+    \plannedtable{tab:results-ablations}{MT against A1, A2, A3 and A2+3.}{\texttt{runs/plan2\_corrected/blocks}: A1, A2, A3 and A2+3, only the scenarios in which each hypothesis predicts an effect.}
+    \plannedfigure{fig:speed-sweep}{Success and time against ball speed in S5.}{MT, B3 and A2+3 at 0.08, 0.1 and 0.12\,m/s with confidence intervals: \texttt{by\_speed\_S5.pdf}. MT falls from 74 to 64 to 52\,\%, B3 stays at 78\,\%, A2+3 has 80, 74 and 82\,\%.}
     \plannedfigure{fig:timeline}{One S5 run with and without prediction.}{Visibility of the target over time for MT and A2+3 on the same seed, with the moment the camera starts to move marked.}
+    \subsection{The Price of Closing Early}
+    \begin{plan}
+        \item This section holds the main result: prediction trades grasps for time.
+        \item MT closes earlier, often while the ball still rolls. In S2 and S5 (0.1 and 0.12\,m/s) it did so 40 times and held 18.
+        \item Paired by seed over S2, S3 and S5 at 0.1\,m/s: only B3 held 28 times, only MT 8 times (of 146). Exploratory: pooled after seeing the data, not corrected, and the same seeds appear in three scenes.
+        \item The gap grows with speed: at 0.12\,m/s MT holds 52\,\% and closes 3.3\,s earlier than B3.
+        \item What follows for a robot: close on a moving object only if the expected error at the close is small enough, else wait.
+    \end{plan}
+    \plannedfigure{fig:close-success}{Time of the close against grasp success.}{Main figure: \texttt{detail\_close\_vs\_success.pdf}.}
+    \plannedfigure{fig:closing-error}{Grasp success against the hand's error at the close.}{\texttt{detail\_closing\_error.pdf}.}
+    \plannedfigure{fig:paired-seeds}{Outcome of the same seed with MT and with a baseline.}{\texttt{detail\_paired\_seeds.pdf}.}
+    \subsection{Other Objects: Sim Twin and Rolling Can}
+    \begin{plan}
+        \item Six cases with the robot's objects, 20 seeds each: MT held 81 of 116, B2 83 of 116, B3 86 of 118. No clear difference with still objects.
+        \item Rolling can: the first 20 seeds hinted that MT is about 6\,s faster (8 pairs). The test was fixed in advance and repeated with 30 new seeds.
+        \item \textbf{The hint was not confirmed}: MT is 2.3\,s slower than B2 (13 pairs, corrected $p = 0.027$) and 2.0\,s slower than B3 (12 pairs, corrected $p = 0.11$). Success 20/30, 17/28 and 16/27.
+        \item Likely reason (exploratory): a finger touches the can, the robot backs off and tries again, which costs about 6\,s. These retries fell on the baselines in the first set and on MT in the second.
+    \end{plan}
+    \plannedtable{tab:results-twin}{Success and time per object in the sim twin, and the rolling can with new seeds.}{\texttt{runs/twin/summary.md} and \texttt{runs/twin-can/summary.md}.}
     \subsection{Supporting Design Choices}
     \begin{plan}
-        \item VGN against grasping at the tracked centre, over seven objects in clutter (A9).
-        \item Delay of the MPC from 5 to 100\,ms (A8).
-        \item Strict against weighted hierarchy (A6).
+        \item VGN against grasping at the tracked centre in clutter (A9, S1): without VGN 46/50 (92\,\%), MT 13/20 (65\,\%), not significant after correction. Discuss why VGN does not help with a ball.
+        \item MPC at 10\,Hz and its delay of 20, 50 and 100\,ms (A8): 64, 53, 68 and 61\,\% in S5 against 64\,\% for MT. No trend, no significant difference in success.
+        \item Strict against weighted hierarchy (A6): 64 against 65\,\% in S5, 86 against 84\,\% in S7. No difference in success.
     \end{plan}
-    \plannedfigure{fig:delay-sweep}{Success and tracking error against MPC delay.}{Block 3, A8 in S2 and S5.}
+    \plannedfigure{fig:delay-sweep}{Success and tracking error against MPC delay.}{A8 in S5: \texttt{detail\_mpc\_delay.pdf}.}
 
     \section{Real-Robot Results}
     \subsection{Setup}
     \begin{plan}
-        \item MT, B1 and B2 with five objects and five trials each, 75 trials in total. A3 on the rolling objects adds 15 if time allows.
-        \item Static objects stand behind a box. Rolling objects are pushed by hand, so the speed is measured and reported for every trial.
-        \item Separate trials of MT with a crossing panel.
+        \item MT, B2 and B3 with five objects and five trials each, 75 trials in total (30 December, 6 and 7 January). A3 on the rolling objects adds 15 if time allows.
+        \item Static objects stand behind a box. Rolling objects are pushed by hand, aiming at the 0.1\,m/s of the simulation. The speed is measured and reported for every trial.
+        \item No moving panel on the robot: crossing occluders are tested in simulation only.
     \end{plan}
     \plannedfigure{fig:lab-setup}{Setup in the lab.}{Photo with the table, start line, box, external camera and robot start pose.}
     \subsection{Comparison with the Baselines}
     \begin{plan}
-        \item Pool over the objects, 25 trials per method. Five trials per cell are too few for a test per object.
+        \item Pool over the objects, 25 trials per method. Five trials per cell are too few for a test per object, and 25 per method show only large differences.
     \end{plan}
     \plannedtable{tab:results-real}{Grasp success and time on the real robot, pooled over objects.}{Output of \texttt{thesis.sh tally} with Wilson intervals.}
-    \plannedfigure{fig:real-sequence}{MT grasps a rolling object while a panel crosses the view.}{Frames from the external camera with the wrist camera image below each.}
+    \plannedfigure{fig:real-sequence}{MT grasps a rolling object on the real robot.}{Frames from the external camera with the wrist camera image below each.}
     \subsection{Agreement Between Simulation and Robot}
     \begin{plan}
-        \item The same objects and methods in simulation (Block 5), compared at similar object speeds.
+        \item The same objects and methods in the sim twin. Compare at similar object speeds, or say how far they differ.
         \item Report whether the ranking of the methods is the same.
     \end{plan}
-    \plannedfigure{fig:sim-real}{Success in simulation and on the robot.}{Paired bars for MT, B1 and B2 with intervals.}
+    \plannedfigure{fig:sim-real}{Success in simulation and on the robot.}{Paired bars for MT, B2 and B3 with intervals.}
 
     \section{Failure Analysis}
     \begin{plan}
         \item Count the failures by cause: target lost, missed grasp, slip, timeout, collision.
-        \item Explain failures on rolling objects. In the test batch of 29 November, MT succeeded in one of six rolling runs and B3 in four of six.
+        \item Rolling ball: MT closes on a ball that still moves (see the section on closing early).
+        \item Cans: a finger lands on the can during the descent (34 of the 45 can failures in the sim twin), with 5.5\,mm of room on each side.
+        \item Many seeds fail with every method: the simulated camera calibration error is fixed per seed.
         \item Two or three examples with images.
     \end{plan}
-    \plannedfigure{fig:failures}{Failure causes per method.}{Stacked bars, simulation and real robot side by side.}
+    \plannedfigure{fig:failures}{Failure causes per method.}{Stacked bars from \texttt{detail\_failures.pdf}, with the real robot next to it.}
 
     \section{Discussion}
     \begin{plan}
         \item Answer Q1 to Q5, one paragraph each.
-        \item Where prediction does not help, and why.
+        \item When prediction helps (time, rolling ball), when it hurts (closing on a ball that still rolls) and where it makes no difference (still objects).
+        \item Why visibility planning shows no effect: short occlusions, and camera aiming that every method except B2 has.
+        \item Limits: moving occluders only in simulation with a known position, a calibration error fixed per seed, effort measured as motion and not as energy.
     \end{plan}
 \end{document}
