@@ -7,7 +7,7 @@
     \begin{plan}
         \item Neobotix MMO-700 with omnidirectional base, UR5e arm, Robotiq 2F-85 gripper and a RealSense camera on the gripper.
         \item Calibration of the gripper camera without a marker.
-        \item What runs on the robot and what runs on the external PC, and the Wi-Fi link between them.
+        \item What runs on the robot and what runs on the external PC, and the Wi-Fi link between them. AnyGrasp needs the laptop with the GPU (RTX 3070), because its licence is for one machine.
     \end{plan}
     \plannedfigure{fig:robot}{The robot with its sensors and gripper.}{Photo with labels for base, arm, gripper, wrist camera, head camera and laser scanners.}
     \plannedtable{tab:hardware}{Hardware components and the rates of their interfaces.}{Component, interface, rate and measured latency.}
@@ -17,6 +17,7 @@
         \item ROS 2 nodes, topics and rates.
         \item The control loop at 50\,Hz: state, tracker, MPC, QP, command. MPC and QP share this loop.
         \item VGN runs in its own process, so inference does not block the loop.
+        \item GG-CNN runs as an ONNX network in a background thread of the controller, about 24\,ms per frame on the CPU. AnyGrasp runs in its own process on the GPU, 127\,ms per frame (median). If it is missing, the run goes on without it.
         \item The same controller runs in MuJoCo and on the robot. Only the world interface changes.
         \item Computation times of MPC and QP.
     \end{plan}
@@ -24,8 +25,9 @@
 
     \section{Baselines}
     \begin{plan}
-        \item All methods share controller, perception, grasp source and limits. Only the decision layer changes.
-        \item B1: stop, look, then reach, and halt while the object is occluded (baseline A of the proposal).
+        \item All methods share controller, perception, grasp source (VGN, and the same setting of GG-CNN or AnyGrasp on the robot) and limits. Only the decision layer changes.
+        \item B1, stop-and-look (Baseline A of the proposal): base navigation and arm motion are separate phases. The robot drives, stops, looks and then reaches, and it halts whenever the object is occluded. No MPC, no prediction, no visibility planning.
+        \item B1 is compared in simulation, as the proposal defines it. The real trials use B2 and B3.
         \item B2: reactive manipulation on the move, following \cite{MotM}. Say which parts of the published system were not reproduced.
         \item B3: B2 with camera aiming and a reactive line-of-sight push, without MPC or prediction (baseline B of the proposal).
     \end{plan}
@@ -36,6 +38,7 @@
         \item Each ablation changes one part of MT and has a hypothesis of its own.
         \item A1 to A3 and A2+3 test the claim: visibility in the plan, occluder prediction, object prediction, and no prediction at all.
         \item A6, A8 and A9 test supporting choices: hierarchy, MPC rate and delay, VGN.
+        \item On the real robot only A3 is run, on the rolling objects. A2+3 and all the others are simulation only.
         \item A4, A5 and A7 justify engineering choices and are reported in Chapter~\ref{ch:methodology}.
     \end{plan}
     \plannedtable{tab:ablations}{Ablations, the part each one removes and its hypothesis.}{A1 to A9 and A2+3, with scenarios, from \texttt{notes/2026-12-11\_experiment\_design.md}.}

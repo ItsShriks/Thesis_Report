@@ -10,7 +10,8 @@
 
     \begin{plan}
         \item Revise the two paragraphs above to match the system that was built: a velocity-level strict hierarchical QP on 9 DOF, with the MPC solved in the same loop at 50\,Hz. They still promise TSID at 500--1000\,Hz and multi-rate coupling.
-        \item State the claim on the first page: the robot plans the camera's visibility along the object's predicted path and the occluders' predicted sweep, so it moves before it loses sight of the object.
+        \item State on the first page what was built: the robot plans the camera's visibility along the object's predicted path and the occluders' predicted sweep.
+        \item State the finding next to it (to be confirmed by the supervisors): predicting the object's motion makes grasping a rolling ball faster, at the price of more lost grasps. Do not promise higher success or less occlusion, the simulation does not support either.
     \end{plan}
 
     \plannedfigure{fig:teaser}{The robot repositions its camera before a crossing panel hides the rolling ball.}{Three or four frames of one real or simulated run (scenario S5) with the line of sight drawn in.}
@@ -56,7 +57,9 @@
     \begin{plan}
         \item An interception MPC whose visibility cost uses the predicted object path and the predicted occluder sweep.
         \item Its coupling to a strict hierarchical QP on a 9-DOF wheeled manipulator, with tracking that accounts for detection latency.
-        \item An evaluation against three baselines and an ablation of each part, in simulation and on the real robot.
+        \item An evaluation against three baselines, stop-and-look (B1), reactive (B2) and reactive with visibility (B3), and an ablation of each part in simulation. On the real robot: MT, B2, B3 and A3.
+        \item An analysis of when prediction helps and when it costs grasps.
+        \item Two published grasp networks, GG-CNN and AnyGrasp, integrated to choose the jaw direction over a rolling object next to other objects. This is an engineering contribution, not part of the claim.
         \item Check the wording against Qian et al.\ \cite{qian_object-_2026} and Gao et al.\ \cite{gao_belta_2026} before claiming anything as first.
     \end{plan}
 

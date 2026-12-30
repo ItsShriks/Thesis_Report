@@ -20,9 +20,11 @@
 
     \section{Limitations}
     \begin{plan}
-        \item Occluder motion is known exactly in simulation. Update this if the tracker for the real panel works.
+        \item Moving occluders were tested in simulation only, where their motion is known exactly. There is no occluder tracker on the robot.
         \item Few real trials, and hand-pushed objects whose speed varies.
-        \item Only slow objects on a table, at 0.03 to 0.08\,m/s in simulation.
+        \item Stop-and-look (B1) was compared in simulation only.
+        \item GG-CNN and AnyGrasp were compared offline on saved views, and neither is part of the simulation. State whether AnyGrasp was used on the moving robot.
+        \item Only slow objects on a table, at 0.08 to 0.12\,m/s in simulation.
         \item Control at velocity level, without contact dynamics.
     \end{plan}
 
@@ -35,7 +37,9 @@
     \section{Future Work}
     \begin{plan}
         \item Tracking and predicting real occluders, such as people.
+        \item Close on a moving object only when the expected error at the close is small enough, else wait.
         \item Faster objects and paths that are not straight.
+        \item Full grasps from AnyGrasp on a moving object, not only the jaw direction, and its tracking of grasps over time.
         \item Other end effectors, such as the Ability Hand.
     \end{plan}
 \end{document}

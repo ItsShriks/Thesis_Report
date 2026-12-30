@@ -47,6 +47,9 @@
     \section{Grasp Synthesis and Dynamic Grasping}
     \begin{plan}
         \item VGN \cite{breyer_volumetric_2021}, used here for grasps from views taken on the move. Alternatives: vMF-Contact \cite{shi_vmf-contact_2024} and DiNBV-Grasp \cite{xie_dinbv-grasp_2026}.
+        \item GG-CNN \cite{morrison_closing_2018,morrison_learning_2020}: a small network that predicts a planar grasp (position, angle, width, quality) for every pixel of a depth image, fast enough for closed-loop grasping. This thesis uses its second version, GG-CNN2.
+        \item AnyGrasp \cite{fang_anygrasp_2023}: dense 7-DOF grasps from a point cloud, with a temporal association of grasps for moving objects. It needs a GPU and a licence.
+        \item Compare the three by input (TSDF from several views, one depth image, one point cloud), grasp type (6-DOF, planar, 7-DOF) and speed. This explains why VGN plans the grasp from the approach and the other two only follow a rolling object.
         \item Grasping moving objects: MotionGrasp \cite{chen_motiongrasp_2025} and the DGBench benchmark \cite{burgess-limerick_dgbench_2022}.
         \item Still missing in Zotero: DynaMOMA (arXiv 2606.25295) and GAMMA (arXiv 2309.15459).
     \end{plan}

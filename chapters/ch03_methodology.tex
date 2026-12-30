@@ -5,7 +5,7 @@
 
     \section{System Overview}
     \begin{plan}
-        \item Data flow: camera, detector, tracker, interception MPC, whole-body QP, robot. VGN and the table map feed in from the side.
+        \item Data flow: camera, detector, tracker, interception MPC, whole-body QP, robot. VGN, the table map and, for rolling objects on the robot, GG-CNN or AnyGrasp feed in from the side.
         \item The phases of a run: drive, scan on the move, pre-grasp, descend, grasp, lift, hold. Every phase uses the same QP and only its tasks change.
         \item Notation and frames: odom, base, end effector, camera.
     \end{plan}
@@ -86,10 +86,20 @@
 
     \section{Perception}
     \begin{plan}
-        \item Object detection from colour profiles taught on the robot, and the object centre from the depth points on its top.
+        \item Object detection on the robot, from colour profiles or with Grounded SAM, and from views taught on the robot. State which detector the counted trials used. The object centre comes from the depth points on its top.
         \item Table map from the depth frames of the wrist camera.
         \item Grasp candidates from VGN \cite{breyer_volumetric_2021} on a TSDF of views taken while driving, and the checks a candidate has to pass (ablation A9).
     \end{plan}
+    \subsection{Jaw Direction for Rolling Objects: GG-CNN and AnyGrasp}\label{sec:jaw-direction}
+    \begin{plan}
+        \item VGN needs several views, and a rolling object has moved on by then. While the gripper hovers over it, a second network therefore looks at single depth frames of the wrist camera, at most 10 per second.
+        \item Two interchangeable networks: GG-CNN2 \cite{morrison_learning_2020} with its Cornell weights (default) and AnyGrasp \cite{fang_anygrasp_2023}.
+        \item The network only chooses the closing direction of the jaw, as a turn about the vertical. The grasp point stays the tracker's.
+        \item It is used only where the direction matters: another object within 12\,cm of the target, or the current jaw direction blocked. For a ball alone on the table every direction is equally good.
+        \item The jaw turns only if three answers in a row agree within 15$^\circ$, their quality is above the network's limit (GG-CNN 0.2, AnyGrasp 0.05) and the turned gripper is clear of the table map.
+        \item Robot only, not in the simulation. The setting is the same for every method, so it is an engineering choice and not an ablation.
+    \end{plan}
+    \plannedfigure{fig:jaw-direction}{Grasps of GG-CNN and AnyGrasp on the same view of a ball next to another object.}{Two panels on one saved wrist-camera frame, with the chosen closing direction and the jaw before and after the turn.}
     \plannedfigure{fig:perception}{From camera image to grasp: detection, TSDF and VGN candidates.}{Three panels from one real run.}
 
     \section{Safety}
